@@ -1,0 +1,626 @@
+{
+  "name": "Facebook Auto Posting",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7,
+              "triggerAtMinute": 30
+            },
+            {
+              "triggerAtHour": 13,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        32,
+        -1232
+      ],
+      "id": "ce577413-200d-4f7c-93b7-ce04e0fae643",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        704,
+        -1232
+      ],
+      "id": "f73088f3-2290-4470-b9a8-c0ecb187c079",
+      "name": "Bài"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1f9LB4PBW3cAtgCpBWPcMyMXj2GzvW78kAgq0ECU3g2c",
+          "mode": "list",
+          "cachedResultName": "Chạy quảng cáo Facebook",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f9LB4PBW3cAtgCpBWPcMyMXj2GzvW78kAgq0ECU3g2c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Trang tính1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f9LB4PBW3cAtgCpBWPcMyMXj2GzvW78kAgq0ECU3g2c/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        -1232
+      ],
+      "id": "2d004497-4a47-4980-abbd-1a31f2820388",
+      "name": "Lấy danh sách bài viết",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JkcxnuimqWGW4UHW",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Bài').first().json.FileID }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        928,
+        -1232
+      ],
+      "id": "907d3fe0-014b-470b-9552-6aa8dfd346ca",
+      "name": "Tải file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "0eeAE8F9EfOa82I4",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f325b026-a113-42a1-9310-d4283679a1af",
+              "leftValue": "={{ $('Bài').item.json.Loai }}",
+              "rightValue": "video",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1152,
+        -1232
+      ],
+      "id": "24d7e1e8-169c-4fe1-aeb7-0b6ec1d6bbbb",
+      "name": "Kiểm tra bài viết là video hay hình ảnh"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "420c43a4-42b3-4292-85f9-3b8c5f687c79",
+              "name": "Link",
+              "value": "=https://www.facebook.com/{{ $json.post_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1600,
+        -1328
+      ],
+      "id": "b2a89742-b705-4bf2-966e-66149b2aa8de",
+      "name": "Lấy link bài đăng"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1f9LB4PBW3cAtgCpBWPcMyMXj2GzvW78kAgq0ECU3g2c",
+          "mode": "list",
+          "cachedResultName": "Chạy quảng cáo Facebook",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f9LB4PBW3cAtgCpBWPcMyMXj2GzvW78kAgq0ECU3g2c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Trang tính1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f9LB4PBW3cAtgCpBWPcMyMXj2GzvW78kAgq0ECU3g2c/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $('Bài').first().json.ID }}",
+            "TrangThai": "=Đã đăng",
+            "Link": "={{ $json.Link }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TieuDe",
+              "displayName": "TieuDe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "NoiDung",
+              "displayName": "NoiDung",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Loai",
+              "displayName": "Loai",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "FileID",
+              "displayName": "FileID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "TrangThai",
+              "displayName": "TrangThai",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1824,
+        -1232
+      ],
+      "id": "d89d552e-fff0-4e6d-925a-e5645d1c05b4",
+      "name": "Cập nhật trạng thái đã đăng",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JkcxnuimqWGW4UHW",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "5611562364",
+        "text": "=Tiêu đề: {{ $('Bài').first().json.TieuDe }}\nLink: {{ $('Cập nhật trạng thái đã đăng').first().json.Link }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2048,
+        -1232
+      ],
+      "id": "07bd2e41-8395-4d8a-8095-8921e894185d",
+      "name": "Gửi thông báo đến Telegram",
+      "webhookId": "af433b4e-b904-46db-9978-94a4a4d5d183",
+      "credentials": {
+        "telegramApi": {
+          "id": "T7rI2Veew5ZLoMzy",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "trunghieubp90@gmail.com",
+        "subject": "Đăng bài thành công",
+        "emailType": "text",
+        "message": "=Tiêu đề: {{ $('Bài').first().json.TieuDe }}\nLink: {{ $('Cập nhật trạng thái đã đăng').first().json.Link }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2272,
+        -1232
+      ],
+      "id": "90e41fac-fed1-4221-bfd5-0e06c4902fb1",
+      "name": "Gửi thông báo đến Gmail",
+      "webhookId": "905e2618-b285-4e5e-a3eb-8a8072d83bdf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5QWTnp79AWZQSmop",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v27.0/1344227472104531/photos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "source",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "message",
+              "value": "={{ $('Bài').first().json.NoiDung }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1376,
+        -1328
+      ],
+      "id": "50c8e4db-0e05-4b25-9e48-240fcb904e92",
+      "name": "Post hình ảnh lên facebook1",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "7Sw1ZnmgL5DrHdw5",
+          "name": "Query Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v27.0/1344227472104531/videos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "source",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "description",
+              "value": "={{ $('Bài').first().json.NoiDung }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1376,
+        -1136
+      ],
+      "id": "d0494978-7b73-438c-9877-f46efedba400",
+      "name": "Post video lên facebook",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "7Sw1ZnmgL5DrHdw5",
+          "name": "Query Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "420c43a4-42b3-4292-85f9-3b8c5f687c79",
+              "name": "Link",
+              "value": "=https://www.facebook.com/1344227472104531/videos/{{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1600,
+        -1136
+      ],
+      "id": "37ded877-e30a-4e7d-980f-ad8c79e8458f",
+      "name": "Lấy link bài đăng1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "df3255e5-5c87-4e4b-b662-0f368ebbc550",
+              "leftValue": "={{ $json.TrangThai }}",
+              "rightValue": "Chưa đăng",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        480,
+        -1232
+      ],
+      "id": "4caed622-92dd-4cd5-946b-3ba4ee36fecb",
+      "name": "Lọc các bài chưa đăng"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Lấy danh sách bài viết",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bài": {
+      "main": [
+        [
+          {
+            "node": "Tải file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy danh sách bài viết": {
+      "main": [
+        [
+          {
+            "node": "Lọc các bài chưa đăng",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tải file": {
+      "main": [
+        [
+          {
+            "node": "Kiểm tra bài viết là video hay hình ảnh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiểm tra bài viết là video hay hình ảnh": {
+      "main": [
+        [
+          {
+            "node": "Post video lên facebook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post hình ảnh lên facebook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy link bài đăng": {
+      "main": [
+        [
+          {
+            "node": "Cập nhật trạng thái đã đăng",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cập nhật trạng thái đã đăng": {
+      "main": [
+        [
+          {
+            "node": "Gửi thông báo đến Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gửi thông báo đến Telegram": {
+      "main": [
+        [
+          {
+            "node": "Gửi thông báo đến Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post video lên facebook": {
+      "main": [
+        [
+          {
+            "node": "Lấy link bài đăng1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post hình ảnh lên facebook1": {
+      "main": [
+        [
+          {
+            "node": "Lấy link bài đăng",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy link bài đăng1": {
+      "main": [
+        [
+          {
+            "node": "Cập nhật trạng thái đã đăng",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lọc các bài chưa đăng": {
+      "main": [
+        [
+          {
+            "node": "Bài",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "3ba65209-b9b5-4f71-b795-ee08a9a13b7c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "111e153b135643bf8a3f3ad9123b15cd6801c8f7891e56dec08ca2415d0e8627"
+  },
+  "nodeGroups": [],
+  "id": "rms5bwU9E7jVhMBH",
+  "tags": []
+}

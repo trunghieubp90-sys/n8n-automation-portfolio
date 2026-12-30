@@ -306,7 +306,7 @@
     },
     {
       "parameters": {
-        "sendTo": "trunghieubp90@gmail.com",
+        "sendTo": "your-email@example.com",
         "subject": "Đăng bài thành công",
         "emailType": "text",
         "message": "=Tiêu đề: {{ $('Bài').first().json.TieuDe }}\nLink: {{ $('Cập nhật trạng thái đã đăng').first().json.Link }}",

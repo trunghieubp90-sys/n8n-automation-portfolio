@@ -12,6 +12,8 @@ Hands-on n8n workflow projects, built with AI assistance (2026).
 
 **File:** [AI_Email_Automation.json](AI_Email_Automation.json)
 
+![Email workflow](workflow%20Email.png)
+
 ## 2. Facebook Auto Posting
 
 **Flow:** Schedule (7:30, 13:30) → Google Sheets → Google Drive → Facebook Graph API → Update Sheet → Telegram + Gmail
@@ -21,6 +23,14 @@ Hands-on n8n workflow projects, built with AI assistance (2026).
 - Image and video posting tested.
 
 **File:** [Facebook_Auto_Posting.json](Facebook_Auto_Posting.json)
+
+**Image posting**
+
+![Image posting](workflow%20Facebook%20Up%20Images.png)
+
+**Video posting**
+
+![Video posting](workflow%20Facebook%20Up%20Video.png)
 
 ## Tech Stack
 

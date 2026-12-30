@@ -1,110 +1,64 @@
-## Workflow details | Chi tiết quy trình
-
-**AI Email Automation**
-Schedule → Gmail (unread) → Gemini (classify) → Gemini (write reply) → Gmail draft → Label
-- Chỉ tạo thư nháp, người dùng duyệt trước khi gửi.
-  Creates drafts only, so a person reviews before sending.
-- Trước khi chạy, tạo nhãn Gmail "Đã xử lý" và chọn lại trong node gắn nhãn.
-  Create a Gmail label "Đã xử lý" and re-select it in the label node.
-
-**Facebook Auto Posting**
-Schedule → Google Sheets → Google Drive → Facebook Graph API → Update Sheet → Telegram + Gmail
-- Cần thay Sheet ID, Page ID, chat ID và email nhận bằng thông tin của bạn.
-  Replace the Sheet ID, Page ID, chat ID and recipient email with your own.
 # n8n Automation Portfolio
-# Danh mục dự án thực hành tự động hóa n8n
 
-A collection of practical workflow automation projects developed with n8n, focusing on email automation and Facebook content publishing.
-
-Tập hợp các bài thực hành xây dựng quy trình tự động hóa bằng n8n, tập trung vào tự động hóa email và đăng bài Facebook.
-
----
+Hands-on n8n workflow projects, built with AI assistance (2026).
 
 ## 1. AI Email Automation
 
-**Objective | Mục tiêu**
+**Flow:** Schedule (7:00) → Gmail (unread) → Gemini (classify) → Gemini (write reply) → Gmail draft → Label
 
-Practice building automated email workflows using n8n and AI-assisted development.
+- Classifies emails and writes Vietnamese reply drafts.
+- Creates drafts only, so a person reviews before sending.
+- Labels processed emails to avoid repeats.
 
-Thực hành xây dựng quy trình xử lý email tự động bằng n8n với sự hỗ trợ của AI.
-
-**Workflow | Quy trình**
-
-- Email automation using n8n.
-- Workflow configuration and execution.
-- AI-assisted workflow development.
-
-- Tự động hóa email bằng n8n.
-- Thiết lập và vận hành quy trình tự động.
-- Phát triển workflow với sự hỗ trợ của AI.
-
-**Workflow file:** `AI_Email_Automation.json`
-
----
+**File:** [AI_Email_Automation.json](AI_Email_Automation.json)
 
 ## 2. Facebook Auto Posting
 
-**Objective | Mục tiêu**
+**Flow:** Schedule (7:30, 13:30) → Google Sheets → Google Drive → Facebook Graph API → Update Sheet → Telegram + Gmail
 
-Practice automating Facebook content publishing using n8n.
+- Picks a pending post from Google Sheets and publishes an image or video.
+- Updates the status and post link, then sends notifications.
+- Image and video posting tested.
 
-Thực hành tự động hóa quy trình đăng nội dung lên Facebook bằng n8n.
+**File:** [Facebook_Auto_Posting.json](Facebook_Auto_Posting.json)
 
-**Workflow | Quy trình**
+## Tech Stack
 
-- Facebook integration.
-- Automated content publishing workflow.
-- Workflow configuration and execution.
+n8n · Google Gemini · Gmail · Google Sheets · Google Drive · Facebook Graph API · Telegram Bot
 
-- Kết nối Facebook.
-- Xây dựng quy trình đăng nội dung tự động.
-- Thiết lập và vận hành workflow.
+## How to Use
 
-**Workflow file:** `Facebook_Auto_Posting.json`
-
+1. Download the JSON file and import it into n8n.
+2. Set up your own credentials.
+3. Create the Gmail label `Đã xử lý` and re-select it in the label node.
+4. Replace the Sheet ID, Page ID, chat ID and recipient email.
+5. Test before publishing.
 ---
 
-## 3. Technologies | Công nghệ sử dụng
+# Danh mục tự động hóa n8n
 
-- **n8n:** Workflow Automation | Tự động hóa quy trình.
-- **AI Tools:** AI-assisted Development | Phát triển với sự hỗ trợ của AI.
-- **JSON:** Workflow Export and Import | Xuất và nhập quy trình.
-- **Email Integration:** Kết nối dịch vụ email.
-- **Facebook Integration:** Kết nối Facebook.
+Các bài thực hành tự động hóa quy trình bằng n8n, phát triển với sự hỗ trợ của AI (2026).
 
----
+## 1. Tự động xử lý email bằng AI
 
-## 4. How to Use | Hướng dẫn sử dụng
+**Quy trình:** Lịch chạy (7:00) → Gmail (chưa đọc) → Gemini (phân loại) → Gemini (viết trả lời) → Thư nháp → Gắn nhãn
 
-1. Download the workflow JSON file.
-   Tải file JSON của workflow.
+- Phân loại email cần trả lời và soạn thư nháp tiếng Việt.
+- Chỉ tạo nháp, người dùng duyệt trước khi gửi.
+- Gắn nhãn email đã xử lý để tránh làm lại.
 
-2. Open your n8n instance.
-   Mở n8n của bạn.
+## 2. Tự động đăng bài Facebook
 
-3. Select Import from File.
-   Chọn Import from File.
+**Quy trình:** Lịch chạy (7:30, 13:30) → Google Sheets → Google Drive → Facebook Graph API → Cập nhật Sheet → Telegram + Gmail
 
-4. Configure the required credentials and connections.
-   Cấu hình thông tin xác thực và các kết nối cần thiết.
+- Lấy bài "Chưa đăng" trong Google Sheets và đăng ảnh hoặc video lên Page.
+- Cập nhật trạng thái, link bài và gửi thông báo.
+- Đã chạy thử đăng ảnh và video.
 
-5. Review and test the workflow before execution.
-   Kiểm tra và chạy thử workflow trước khi sử dụng.
+## Cách dùng
 
----
-
-## 5. Security Notice | Lưu ý bảo mật
-
-This repository should not contain personal credentials, API keys, or access tokens. Users must configure their own credentials before running the workflows.
-
-Repository không chứa thông tin đăng nhập cá nhân, API key hoặc access token. Người sử dụng cần tự cấu hình thông tin xác thực trước khi chạy workflow.
-
----
-
-## 6. About This Portfolio | Giới thiệu
-
-These projects were developed as practical learning exercises in 2026, demonstrating hands-on experience with n8n workflow automation and AI-assisted development.
-
-Đây là các bài thực hành được phát triển trong năm 2026, nhằm tích lũy kinh nghiệm thực tế về xây dựng workflow tự động hóa bằng n8n và phát triển với sự hỗ trợ của AI.
-
-**Development Approach | Phương pháp phát triển:** AI-assisted Development – Phát triển với sự hỗ trợ của AI.
+1. Tải file JSON và nhập vào n8n bằng **Import from File**.
+2. Tạo và chọn thông tin xác thực của bạn.
+3. Tạo nhãn Gmail `Đã xử lý` và chọn lại trong node gắn nhãn.
+4. Thay Sheet ID, Page ID, chat ID và email nhận.
+5. Chạy thử trước khi bật lịch.

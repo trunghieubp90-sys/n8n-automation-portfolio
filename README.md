@@ -1,3 +1,16 @@
+## Workflow details | Chi tiết quy trình
+
+**AI Email Automation**
+Schedule → Gmail (unread) → Gemini (classify) → Gemini (write reply) → Gmail draft → Label
+- Chỉ tạo thư nháp, người dùng duyệt trước khi gửi.
+  Creates drafts only, so a person reviews before sending.
+- Trước khi chạy, tạo nhãn Gmail "Đã xử lý" và chọn lại trong node gắn nhãn.
+  Create a Gmail label "Đã xử lý" and re-select it in the label node.
+
+**Facebook Auto Posting**
+Schedule → Google Sheets → Google Drive → Facebook Graph API → Update Sheet → Telegram + Gmail
+- Cần thay Sheet ID, Page ID, chat ID và email nhận bằng thông tin của bạn.
+  Replace the Sheet ID, Page ID, chat ID and recipient email with your own.
 # n8n Automation Portfolio
 # Danh mục dự án thực hành tự động hóa n8n
 

@@ -1,0 +1,320 @@
+{
+  "name": "AutoReply_Email",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        -64
+      ],
+      "id": "7665f703-44dc-4bff-b10a-efc92efc04fd",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Phân tích email sau. Đặt needsReply = true nếu người gửi là người thật và email có câu hỏi, yêu cầu, hoặc cần phản hồi. Đặt false nếu là thông báo tự động, quảng cáo, newsletter, noreply, hoặc chỉ chào hỏi xã giao.\nNgười gửi: {{ $json.from.text }}\nTiêu đề: {{ $json.subject }}\nNội dung: {{ $json.text }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        336,
+        -64
+      ],
+      "id": "6775919f-6ee8-429b-a072-2374ac540495",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "simple": false,
+        "filters": {
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        -64
+      ],
+      "id": "acae0a40-23d5-42ae-ad26-399d896f6bea",
+      "name": "Get many messages",
+      "webhookId": "d3c81cde-fefb-466b-b595-ad05ce7ff262",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5QWTnp79AWZQSmop",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        160
+      ],
+      "id": "6d8e0337-16f0-42a3-883c-1e8db9fcd188",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7YAjISttjk6blWOF",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"needsReply\": true, \"reason\": \"lý do ngắn\"}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        160
+      ],
+      "id": "e9609b2b-8b24-4659-a801-1af3f70d41ee",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8c8b1117-0116-455c-8ad2-67a7ab5e9023",
+              "leftValue": "={{ $json.output.needsReply }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        688,
+        -64
+      ],
+      "id": "b7f0ffc5-0a9e-4097-933b-b83bef917ca6",
+      "name": "Cần trả lời"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        976,
+        80
+      ],
+      "id": "95c96da6-4d7c-4c8b-8b40-4a3ff1c2d4cc",
+      "name": "Thoát workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Viết email trả lời chuyên nghiệp, lịch sự, ngắn gọn bằng tiếng Việt cho email sau.\nNgười nhận: {{ $('Get many messages').item.json.from.value[0].name }}\nNgười trả lời (ký tên cuối thư): Nguyễn Trung Hiếu\nTuyệt đối không dùng dấu ngoặc vuông hay placeholder như [Tên]. Chỉ trả về nội dung thư, không giải thích.\nTiêu đề: {{ $('Get many messages').item.json.subject }}\nNội dung: {{ $('Get many messages').item.json.text }}\nKhông nhắc đến tệp đính kèm hay báo giá cụ thể. Chỉ cảm ơn, xác nhận đã nhận yêu cầu và hẹn sẽ gửi báo giá chi tiết sớm.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        912,
+        -320
+      ],
+      "id": "cccf52ab-1efd-4711-b7bf-472aeea4f515",
+      "name": "Viết reply"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ 'Re: ' + $('Get many messages').item.json.subject }}",
+        "message": "={{ $json.text }}",
+        "options": {
+          "threadId": "={{ $('Get many messages').item.json.threadId }}",
+          "sendTo": "={{ $('Get many messages').item.json.from.value[0].address }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        -208
+      ],
+      "id": "274d8873-8aef-4760-9f5b-0036aad3e790",
+      "name": "Tạo mail draft",
+      "webhookId": "46de8458-74c8-4e7c-b96c-80f2d09bf461",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5QWTnp79AWZQSmop",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        992,
+        -80
+      ],
+      "id": "1b18793c-cbf9-40c8-b6b2-8d93aa115d2b",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hwqVowG8tXFujkXP",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Cần trả lời",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cần trả lời": {
+      "main": [
+        [
+          {
+            "node": "Viết reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Thoát workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Viết reply": {
+      "main": [
+        [
+          {
+            "node": "Tạo mail draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Viết reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "bf94e164-2a2d-4f22-bc30-0fb7e2904384",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "111e153b135643bf8a3f3ad9123b15cd6801c8f7891e56dec08ca2415d0e8627"
+  },
+  "nodeGroups": [],
+  "id": "8MzFUXuUF6CXgS9g",
+  "tags": []
+}

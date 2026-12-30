@@ -30,7 +30,7 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        336,
+        560,
         -64
       ],
       "id": "6775919f-6ee8-429b-a072-2374ac540495",
@@ -42,6 +42,7 @@
         "limit": 5,
         "simple": false,
         "filters": {
+          "q": "-label:\"Đã xử lý\"",
           "readStatus": "unread"
         },
         "options": {}
@@ -70,7 +71,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
-        352,
+        512,
         160
       ],
       "id": "6d8e0337-16f0-42a3-883c-1e8db9fcd188",
@@ -89,7 +90,7 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        480,
+        704,
         160
       ],
       "id": "e9609b2b-8b24-4659-a801-1af3f70d41ee",
@@ -123,33 +124,22 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        688,
-        -64
+        944,
+        -112
       ],
       "id": "b7f0ffc5-0a9e-4097-933b-b83bef917ca6",
       "name": "Cần trả lời"
     },
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        976,
-        80
-      ],
-      "id": "95c96da6-4d7c-4c8b-8b40-4a3ff1c2d4cc",
-      "name": "Thoát workflow"
-    },
-    {
       "parameters": {
         "promptType": "define",
-        "text": "=Viết email trả lời chuyên nghiệp, lịch sự, ngắn gọn bằng tiếng Việt cho email sau.\nNgười nhận: {{ $('Get many messages').item.json.from.value[0].name }}\nNgười trả lời (ký tên cuối thư): Nguyễn Trung Hiếu\nTuyệt đối không dùng dấu ngoặc vuông hay placeholder như [Tên]. Chỉ trả về nội dung thư, không giải thích.\nTiêu đề: {{ $('Get many messages').item.json.subject }}\nNội dung: {{ $('Get many messages').item.json.text }}\nKhông nhắc đến tệp đính kèm hay báo giá cụ thể. Chỉ cảm ơn, xác nhận đã nhận yêu cầu và hẹn sẽ gửi báo giá chi tiết sớm.",
+        "text": "=Viết email trả lời chuyên nghiệp, lịch sự, ngắn gọn bằng tiếng Việt cho email sau.\nNgười nhận: {{ $('Get many messages').item.json.from.value[0].name }}\nNgười trả lời (ký tên cuối thư): Nguyễn Trung Hiếu\nTuyệt đối không dùng dấu ngoặc vuông hay placeholder như [Tên]. Chỉ trả về nội dung thư, không giải thích.\nTiêu đề: {{ $('Get many messages').item.json.subject }}\nNội dung: {{ $('Get many messages').item.json.text }}\nKhông tự bịa giá, cam kết hay thông tin không có trong email. Nếu chưa đủ thông tin, chỉ xác nhận đã nhận và hẹn phản hồi sớm.",
         "batching": {}
       },
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        912,
+        1136,
         -320
       ],
       "id": "cccf52ab-1efd-4711-b7bf-472aeea4f515",
@@ -168,7 +158,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        1264,
+        1488,
         -208
       ],
       "id": "274d8873-8aef-4760-9f5b-0036aad3e790",
@@ -189,8 +179,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
-        992,
-        -80
+        1296,
+        -160
       ],
       "id": "1b18793c-cbf9-40c8-b6b2-8d93aa115d2b",
       "name": "Google Gemini Chat Model1",
@@ -198,6 +188,30 @@
         "googlePalmApi": {
           "id": "hwqVowG8tXFujkXP",
           "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Get many messages').item.json.id }}",
+        "labelIds": [
+          "Label_8273931882861630245"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        -16
+      ],
+      "id": "82dd2d53-d070-441a-b707-4b30286cf0a7",
+      "name": "Gắn nhãn Đã xử lý",
+      "webhookId": "9f8eb61f-c6c5-46ce-9f68-6432ad50057b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5QWTnp79AWZQSmop",
+          "name": "Gmail account 2"
         }
       }
     }
@@ -270,7 +284,7 @@
         ],
         [
           {
-            "node": "Thoát workflow",
+            "node": "Gắn nhãn Đã xử lý",
             "type": "main",
             "index": 0
           }
@@ -298,6 +312,17 @@
           }
         ]
       ]
+    },
+    "Tạo mail draft": {
+      "main": [
+        [
+          {
+            "node": "Gắn nhãn Đã xử lý",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -309,7 +334,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "bf94e164-2a2d-4f22-bc30-0fb7e2904384",
+  "versionId": "beada449-f655-4ea6-812a-07f623ce871c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "111e153b135643bf8a3f3ad9123b15cd6801c8f7891e56dec08ca2415d0e8627"

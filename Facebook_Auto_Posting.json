@@ -281,7 +281,7 @@
     },
     {
       "parameters": {
-        "chatId": "5611562364",
+        "chatId": "YOUR_CHAT_ID",
         "text": "=Tiêu đề: {{ $('Bài').first().json.TieuDe }}\nLink: {{ $('Cập nhật trạng thái đã đăng').first().json.Link }}",
         "additionalFields": {
           "appendAttribution": false,
